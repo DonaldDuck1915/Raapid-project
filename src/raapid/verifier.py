@@ -40,6 +40,7 @@ NEGATION_RE = re.compile(r"\b(no evidence of|negative for|denies|ruled out|no hi
 HISTORY_RE = re.compile(r"\b(history of|h/o|resolved|status post|s/p|in remission)\b", re.IGNORECASE)
 _HISTORY_CODE_RE = re.compile(r"^(Z8[5-7]|I25\.2)")
 _INLINE_REF_RE = re.compile(r"\[([A-Za-z0-9][A-Za-z0-9_.:\- ,]*?)\]")
+_ANSWER_CODE_RE = re.compile(r"\b([A-TV-Z][0-9][0-9A-Z](?:\.[0-9A-Z]{1,4})?)\b")
 _BOUNDARY_RE = re.compile(r"[.!?;](?:\s|$)|\n")
 
 PENALTY_PER_DROP = 0.15
@@ -218,6 +219,14 @@ def verify(
         final_codes.append(sc)
     kept_codes = final_codes
 
+    # Prose/structure mismatch: a code mentioned in the answer text but missing from
+    # suggested_codes means the structured output silently under-reports (fail-open risk).
+    structured = {c.icd10 for c in out.suggested_codes}
+    for code in sorted(set(_ANSWER_CODE_RE.findall(answer)) - structured):
+        if code in table:
+            rep.notes.append(f"answer text mentions {code} but it is not in suggested_codes")
+            missing.append(f"{code} is mentioned in the answer but was not returned as a structured, evidenced code; a coder should check it.")
+
     # Make removals visible in the answer text itself, so prose can't contradict the codes list.
     removed = sorted({d.item for d in rep.dropped_codes})
     if removed:
@@ -251,7 +260,7 @@ def verify(
     elif kept_codes:
         status = "needs_review"
         review_reason = REVIEW_REASON_CODES
-    elif not rep.passed or tool_errors or confidence.label == "low" or not citations:
+    elif not rep.passed or rep.notes or tool_errors or confidence.label == "low" or not citations:
         status = "needs_review"
         review_reason = "Verifier removed unsupported content or confidence is low; a reviewer should check the evidence."
     else:

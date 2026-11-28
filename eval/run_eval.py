@@ -211,7 +211,9 @@ def main(argv: list[str] | None = None) -> int:
                     "relevance_threshold": s.relevance_threshold, "top_k": s.top_k, "runs": runs}, indent=2),
         encoding="utf-8",
     )
-    (HERE / f"results_{tag}.md").write_text(render_markdown(tag, pipeline.llm.model, runs, when), encoding="utf-8")
+    md = render_markdown(tag, pipeline.llm.model, runs, when)
+    (HERE / f"results_{tag}.md").write_text(md, encoding="utf-8")
+    (HERE / "results.md").write_text(md, encoding="utf-8")  # latest run, whichever provider
     print(f"\nWrote eval/results_{tag}.json and eval/results_{tag}.md")
     return 0
 

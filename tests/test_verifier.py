@@ -143,6 +143,16 @@ def test_uncited_answer_is_flagged(by_id):
     assert v.status == "needs_review" and "no valid citation" in " ".join(v.report.notes)
 
 
+def test_code_only_in_prose_is_flagged(by_id):
+    # Valid JSON, but the model put the code in the answer text and left suggested_codes empty:
+    # a silent under-coding failure that schema validation alone can't catch.
+    out = output_json(answer=f"Diabetes with polyneuropathy is documented, code E11.42 [{DIABETES_CHUNK}].",
+                      suggested_codes=[])
+    v = run(out, _retrieved(by_id, DIABETES_CHUNK), {"E11.42"})
+    assert v.status == "needs_review"
+    assert any("E11.42" in n for n in v.report.notes)
+
+
 def test_sentence_context():
     text = "1. Possible COPD, rule out. Symptoms are suggestive.\n2. Chronic cough."
     assert "possible copd" in sentence_context(text, "COPD")
