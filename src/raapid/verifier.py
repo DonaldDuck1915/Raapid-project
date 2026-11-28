@@ -170,7 +170,8 @@ def verify(
                 continue
             good_evidence.append((ev, ctx))
         if not good_evidence:
-            rep.dropped_codes.append(DroppedItem(item=sc.icd10, reason="no valid supporting evidence"))
+            why = sorted({d.reason for d in rep.dropped_evidence if d.item.startswith(f"{sc.icd10}@")})
+            rep.dropped_codes.append(DroppedItem(item=sc.icd10, reason="no valid supporting evidence: " + "; ".join(why)))
             continue
         is_history_code = bool(_HISTORY_CODE_RE.match(sc.icd10))
         firm = []

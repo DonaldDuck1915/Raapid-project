@@ -1,0 +1,16 @@
+# Pinned top-level dependencies (tested on Python 3.12, Windows 11, CPU only).
+# For a smaller CPU-only PyTorch, install it first:
+#   pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+# Full transitive pin list: requirements-lock.txt
+torch==2.15.0
+sentence-transformers==6.3.0
+numpy==2.5.5
+pydantic==2.14.4
+pydantic-settings==2.16.3
+openai==3.60.0
+fastapi==0.165.0
+uvicorn==0.55.0
+httpx==0.29.0
+pypdf==7.2.0
+python-dotenv==1.2.4
+pytest==9.2.0
