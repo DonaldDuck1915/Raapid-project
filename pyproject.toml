@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "raapid"
+version = "0.1.0"
+description = "Grounded GenAI micro-service for RAAPID's take-home assignment (synthetic data only)"
+requires-python = ">=3.11"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+raapid = ["prompts/*.md", "tools/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "live: calls the real LLM API (skipped unless an API key is set)",
+]
