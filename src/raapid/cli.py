@@ -32,6 +32,10 @@ def cmd_check(args: argparse.Namespace) -> int:
         try:
             ids = {m.id for m in client._client.models.list().data}
             print(f"  listed by the API: {'yes' if client.model in ids else 'NO - check the model id'}")
+            if client.model not in ids:
+                stem = client.model.split("/")[-1].split("-")[0].lower()
+                close = sorted(i for i in ids if stem in i.lower())[:15]
+                print(f"  similar ids: {close}")
         except Exception as exc:  # noqa: BLE001
             print(f"  could not list models: {type(exc).__name__}: {exc}")
         try:

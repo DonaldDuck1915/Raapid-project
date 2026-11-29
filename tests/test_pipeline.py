@@ -68,6 +68,17 @@ def test_malformed_json_repaired(make_pipeline):
     assert repair_call["tools"] is None and "Validation error" in repair_call["messages"][1]["content"]
 
 
+def test_empty_answer_is_regenerated_with_full_context(make_pipeline):
+    # Reasoning models can spend the token budget thinking and return no content at all.
+    llm = ScriptedMockLLM([tool_call_response(TOOL_ARGS), content_response(""), content_response(output_json())])
+    res = make_pipeline(llm).answer(DIABETES_Q)
+    assert res.meta.repair_attempts == 1 and res.meta.repair_mode == "regenerate"
+    regen = llm.calls[2]
+    assert regen["tools"] is None and regen["json_mode"] is True
+    assert any(m["role"] == "tool" for m in regen["messages"])  # the context and tool results are kept
+    assert res.status == "needs_review" and res.suggested_codes
+
+
 def test_unexpected_field_triggers_repair(make_pipeline):
     bad = json.loads(output_json())
     bad["notes"] = "extra"

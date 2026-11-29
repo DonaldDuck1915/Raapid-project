@@ -44,7 +44,7 @@ class Settings(BaseSettings):
     llm_max_retries: int = 2
     llm_backoff_base_s: float = 1.0
     llm_temperature: float = 0.0
-    llm_max_tokens: int = 1500
+    llm_max_tokens: int = 4096  # headroom: reasoning tokens count toward the completion limit
     llm_json_mode: bool = True  # request response_format=json_object on calls without tools
     max_tool_rounds: int = 3
 

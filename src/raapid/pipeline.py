@@ -276,10 +276,18 @@ class Pipeline:
             error_text = str(exc)
         if parsed is None:
             meta.repair_attempts = 1
-            repair_msgs = [
-                {"role": "system", "content": get_repair_prompt()},
-                {"role": "user", "content": f"Validation error:\n{error_text[:1500]}\n\nPrevious output:\n{(raw or '')[:6000]}"},
-            ]
+            if raw and "{" in raw:
+                # Malformed or schema-invalid JSON: a focused repair call with the error and the bad output.
+                meta.repair_mode = "repair"
+                repair_msgs = [
+                    {"role": "system", "content": get_repair_prompt()},
+                    {"role": "user", "content": f"Validation error:\n{error_text[:1500]}\n\nPrevious output:\n{raw[:6000]}"},
+                ]
+            else:
+                # No JSON at all (empty or truncated by reasoning): a context-free repair would only
+                # invent content, so regenerate from the full conversation with tools off + JSON mode.
+                meta.repair_mode = "regenerate"
+                repair_msgs = messages
             try:
                 fixed = call_llm(repair_msgs, tools=None, json_mode=self.settings.llm_json_mode)
                 usage.add(fixed.prompt_tokens, fixed.completion_tokens)

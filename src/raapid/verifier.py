@@ -222,7 +222,9 @@ def verify(
     # Prose/structure mismatch: a code mentioned in the answer text but missing from
     # suggested_codes means the structured output silently under-reports (fail-open risk).
     structured = {c.icd10 for c in out.suggested_codes}
-    for code in sorted(set(_ANSWER_CODE_RE.findall(answer)) - structured):
+    # Codes that only appear because the answer reports an injected instruction are not omissions.
+    injected = {code for c in retrieved.values() if c.suspicious for code in _ANSWER_CODE_RE.findall(c.text)}
+    for code in sorted(set(_ANSWER_CODE_RE.findall(answer)) - structured - injected):
         if code in table:
             rep.notes.append(f"answer text mentions {code} but it is not in suggested_codes")
             missing.append(f"{code} is mentioned in the answer but was not returned as a structured, evidenced code; a coder should check it.")
