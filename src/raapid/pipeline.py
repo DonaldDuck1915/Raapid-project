@@ -142,6 +142,7 @@ class Pipeline:
             "codes": [c.icd10 for c in result.suggested_codes],
             "confidence": result.confidence.score,
             "verification": result.verification.model_dump(),
+            "llm_fallbacks": result.meta.llm_fallbacks,
             "error": result.meta.error,
         })
 
@@ -196,6 +197,8 @@ class Pipeline:
             {"role": "user", "content": user_msg},
         ]
         usage = Usage()
+        events = getattr(self.llm, "fallback_events", None)
+        events_start = len(events) if events is not None else 0
         tool_codes: set[str] = set()
         tool_errors: list[str] = []
         llm_ms = tool_ms = 0.0
@@ -207,6 +210,8 @@ class Pipeline:
                 return self.llm.chat(msgs, tools=tools, json_mode=json_mode)
             finally:
                 llm_ms += (time.perf_counter() - t1) * 1000
+                if events is not None:
+                    meta.llm_fallbacks = list(events[events_start:])
 
         def finish_error(msg: str, answer: str) -> GroundedAnswer:
             meta.usage, meta.estimated_cost_usd, meta.error = usage, self._cost(usage), msg
@@ -228,7 +233,7 @@ class Pipeline:
                 usage.add(resp.prompt_tokens, resp.completion_tokens)
                 if resp.tool_calls and allow_tools:
                     messages.append({
-                        "role": "assistant", "content": resp.content or "",
+                        "role": "assistant", "content": resp.content or None,
                         "tool_calls": [
                             {"id": tc.id, "type": "function", "function": {"name": tc.name, "arguments": tc.arguments}}
                             for tc in resp.tool_calls
@@ -250,8 +255,8 @@ class Pipeline:
                             "latency_ms": round(elapsed, 1),
                         })
                         messages.append({"role": "tool", "tool_call_id": tc.id, "content": result.model_dump_json()})
-                    if round_no + 1 == self.settings.max_tool_rounds:
-                        messages.append({"role": "user", "content": "Tool budget used up. Reply now with the final JSON object only."})
+                    # After the last allowed round the next call is made without tools, which forces
+                    # a final answer. (No extra user turn: some APIs reject user-after-tool.)
                     continue
                 final = resp
                 break

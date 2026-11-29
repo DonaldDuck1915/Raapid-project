@@ -16,7 +16,7 @@ References are to this repo's Task 1 build. "Measured" means it came from a run 
 **Immediate fix.** Flag and route to review (done). Raise `max_tokens` headroom and keep the `finish_reason` check.
 
 **Underlying design flaw.** The structured result is generated as free text and parsed afterwards, and the schema is *fail-open*: an empty list is a valid, plausible answer. The structural fix:
-- Make the structured field the only channel. Either use schema-constrained decoding where the provider supports it alongside tools (it doesn't for Llama on NVIDIA today), or have the model emit each finding through a `report_finding` tool call, so the prose can't carry codes.
+- Make the structured field the only channel. Either use schema-constrained decoding where the provider supports it alongside tools (this build uses JSON mode plus validation, because tools and strict schemas are not combined on every provider it supports), or have the model emit each finding through a `report_finding` tool call, so the prose can't carry codes.
 - Make "no findings" explicit (`findings_status: none_found | found`), so empty is a decision and not a default.
 - Keep one Pydantic model as the source for both the prompt schema and the validator (already done: `model_output_schema_text()`).
 
@@ -40,12 +40,12 @@ References are to this repo's Task 1 build. "Measured" means it came from a run 
 
 | Model tier | $/1M in / out | Monthly (estimate) |
 |---|---|---|
-| Llama 3.3 70B, hosted, low-cost provider | 0.10 / 0.32 | ≈ $45 |
+| **Mistral Large 4 (this build's primary)** | 0.70 / 2.10 | **≈ $307** |
 | Llama 3.3 70B, hosted, premium provider | 1.04 / 1.04 | ≈ $404 |
 | Claude Haiku 5.5 | 0.10 / 0.50 | ≈ $49 |
 | **Claude Sonnet 5.5 (stated tier)** | 2.00 / 10.00 | **≈ $980** |
 
-Price sources: Claude prices from Anthropic's official pricing page (checked 2026-11-28). The Llama prices are from third-party price trackers (checked 2026-11-29) because the vendor pages weren't reachable; verify them before budgeting. The NVIDIA API catalog used here is free for prototyping, so the measured cost of this build is $0. `eval/cost_projection.py` recomputes this table from the *measured* tokens of any eval run.
+Price sources: Mistral Large 4 from docs.mistral.ai (checked 2026-11-29); Claude prices from Anthropic's official pricing page (checked 2026-11-28). The Llama prices are from third-party price trackers (checked 2026-11-29) because the vendor pages weren't reachable; verify them before budgeting. The NVIDIA API catalog (the Nemotron backup) is free for prototyping. `eval/cost_projection.py` recomputes this table from the *measured* tokens of any eval run.
 
 **Latency (estimate, to be replaced by the live run's p50/p95):**
 - Retrieval plus all deterministic stages: measured at about 20–40 ms in the offline run.

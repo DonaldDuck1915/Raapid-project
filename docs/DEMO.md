@@ -1,6 +1,6 @@
 # Walkthrough script (5–10 minutes)
 
-Run from the repo root with the venv active (`venv\Scripts\activate` on Windows). Steps 3–6 use the real model, so they need `NVIDIA_API_KEY` in `.env`. To rehearse offline, add `--provider mock` to any command.
+Run from the repo root with the venv active (`venv\Scripts\activate` on Windows). Steps 3–6 use the real model, so they need `MISTRAL_API_KEY` in `.env` (plus `NVIDIA_API_KEY` for the Nemotron backup). Run `python -m raapid check` first. To rehearse offline, add `--provider mock` to any command.
 
 | Time | Show | Command |
 |---|---|---|
@@ -12,7 +12,7 @@ Run from the repo root with the venv active (`venv\Scripts\activate` on Windows)
 | 5:00–5:45 | Prompt injection: E11.9 not suggested; the injected line is reported | `python -m raapid ask "What diagnoses and ICD-10 codes are documented for patient P-005?"` |
 | 5:45–6:30 | Failure handling: tool timeout gives a structured tool error, and the answer is downgraded | `python -m raapid ask "Look up the ICD-10 code for patient P-004's major depressive disorder." --tool-fault timeout` |
 | 6:30–7:00 | Malformed JSON and repair: show the test | `pytest tests/test_pipeline.py -k "repair or malformed" -v` |
-| 7:00–8:30 | Eval, v1 versus v2 | `python eval/run_eval.py --sleep 2` then open `eval/results_nvidia.md` |
+| 7:00–8:30 | Eval, v1 versus v2 | `python eval/run_eval.py --sleep 2` then open `eval/results_mistral.md` |
 | 8:30–9:30 | Cost, latency, scale, limitations, production plan | `python eval/cost_projection.py`; `docs/TASK2_ANSWERS.md` §3 and §6 |
 
 Add `--json` to any `ask` command to show the full schema-validated response.

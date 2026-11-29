@@ -1,4 +1,4 @@
-"""Command-line interface: python -m raapid {ingest, ask, serve, eval}."""
+﻿"""Command-line interface: python -m raapid {ingest, ask, serve, eval, check}."""
 
 from __future__ import annotations
 
@@ -8,6 +8,48 @@ import os
 import sys
 
 from raapid.config import ConfigError, get_settings
+
+PROVIDERS = ["mistral", "nvidia", "gemini", "mock"]
+
+
+def cmd_check(args: argparse.Namespace) -> int:
+    """Verify each configured provider: key present, model id listed, tool calling works."""
+    from raapid.llm import _build_one
+    from raapid.tools import ICD10_TOOL_SPEC
+
+    s = get_settings()
+    names = list(dict.fromkeys([s.llm_provider, s.llm_fallback_provider]))
+    failures = 0
+    for name in [n for n in names if n not in ("none", "mock")]:
+        print(f"\n[{name}]")
+        try:
+            client = _build_one(name, s)
+        except ConfigError as exc:
+            print(f"  not configured: {exc}")
+            failures += 1
+            continue
+        print(f"  model: {client.model}")
+        try:
+            ids = {m.id for m in client._client.models.list().data}
+            print(f"  listed by the API: {'yes' if client.model in ids else 'NO - check the model id'}")
+        except Exception as exc:  # noqa: BLE001
+            print(f"  could not list models: {type(exc).__name__}: {exc}")
+        try:
+            resp = client.chat(
+                [{"role": "system", "content": "Use the tool to answer."},
+                 {"role": "user", "content": "Look up the ICD-10 code for essential hypertension."}],
+                tools=[ICD10_TOOL_SPEC],
+            )
+            ok = bool(resp.tool_calls)
+            print(f"  tool calling: {'works' if ok else 'NO tool call returned'}"
+                  f"{' -> ' + resp.tool_calls[0].arguments if ok else ''}")
+            leak = "<think>" in (resp.content or "").lower()
+            print(f"  reasoning text in content: {'yes (problem)' if leak else 'no'}")
+            failures += 0 if ok else 1
+        except Exception as exc:  # noqa: BLE001
+            print(f"  call failed: {type(exc).__name__}: {exc}")
+            failures += 1
+    return 1 if failures else 0
 
 
 def _apply_overrides(args: argparse.Namespace) -> None:
@@ -95,31 +137,32 @@ def build_parser() -> argparse.ArgumentParser:
     sub = p.add_subparsers(dest="command", required=True)
 
     sub.add_parser("ingest", help="chunk + embed data/raw and write data/index")
+    sub.add_parser("check", help="verify API keys, model ids and tool calling for the configured providers")
 
     a = sub.add_parser("ask", help="ask one question")
     a.add_argument("question")
     a.add_argument("--prompt", choices=["v1", "v2"], default="v2")
     a.add_argument("--doc-type", default=None)
     a.add_argument("--json", action="store_true", help="print the full JSON response")
-    a.add_argument("--provider", choices=["nvidia", "gemini", "mock"])
+    a.add_argument("--provider", choices=PROVIDERS)
     a.add_argument("--tool-fault", choices=["none", "timeout", "error"], help="simulate a tool failure")
 
     s = sub.add_parser("serve", help="run the FastAPI service")
     s.add_argument("--host", default="127.0.0.1")
     s.add_argument("--port", type=int, default=8000)
-    s.add_argument("--provider", choices=["nvidia", "gemini", "mock"])
+    s.add_argument("--provider", choices=PROVIDERS)
 
     e = sub.add_parser("eval", help="run the evaluation set")
     e.add_argument("--prompts", nargs="+", default=["v1", "v2"])
     e.add_argument("--sleep", type=float, default=0.0, help="seconds between queries (rate limits)")
-    e.add_argument("--provider", choices=["nvidia", "gemini", "mock"])
+    e.add_argument("--provider", choices=PROVIDERS)
     return p
 
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     _apply_overrides(args)
-    handlers = {"ingest": cmd_ingest, "ask": cmd_ask, "serve": cmd_serve, "eval": cmd_eval}
+    handlers = {"ingest": cmd_ingest, "ask": cmd_ask, "serve": cmd_serve, "eval": cmd_eval, "check": cmd_check}
     try:
         return handlers[args.command](args)
     except ConfigError as exc:

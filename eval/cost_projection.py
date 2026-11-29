@@ -17,7 +17,8 @@ HERE = Path(__file__).resolve().parent
 
 # USD per 1M tokens (input, output), source, date checked
 PRICES = [
-    ("Llama 3.3 70B on NVIDIA API catalog (prototyping tier)", 0.0, 0.0, "build.nvidia.com free developer access", "2026-11-28"),
+    ("Mistral Large 4 (mistral-large-4-0)", 0.70, 2.10, "docs.mistral.ai/models/mistral-large-4-0", "2026-11-29"),
+    ("Nemotron 3.5 Lightning / Llama 3.3 70B on NVIDIA API catalog (prototyping tier)", 0.0, 0.0, "build.nvidia.com free developer access", "2026-11-28"),
     ("Llama 3.3 70B hosted, low end (DeepInfra Turbo)", 0.10, 0.32, "third-party price trackers, not the vendor page; verify", "2026-11-29"),
     ("Llama 3.3 70B hosted, high end (Together Turbo)", 1.04, 1.04, "third-party price trackers, not the vendor page; verify", "2026-11-29"),
     ("Claude Haiku 5.5", 0.10, 0.50, "platform.claude.com/docs/en/about-claude/pricing", "2026-11-28"),
@@ -32,7 +33,8 @@ def main(argv=None) -> int:
     ap.add_argument("--prompt", default="v2")
     args = ap.parse_args(argv)
     path = Path(args.results) if args.results else next(
-        (HERE / f for f in ("results_nvidia.json", "results_gemini.json", "results_mock.json") if (HERE / f).exists()), None)
+        (HERE / f for f in ("results_mistral.json", "results_nvidia.json", "results_gemini.json", "results_mock.json")
+         if (HERE / f).exists()), None)
     if path is None:
         print("No eval results found. Run eval/run_eval.py first.")
         return 1

@@ -1,7 +1,8 @@
 """Evaluation harness: run eval/queries.json through the real pipeline and score each case.
 
 Usage:
-    python eval/run_eval.py                      # provider from .env (nvidia by default)
+    python eval/run_eval.py                      # provider from .env (mistral, with nvidia backup)
+    python eval/run_eval.py --provider nvidia --no-fallback   # evaluate the backup alone
     python eval/run_eval.py --provider mock      # offline run with the rule-based mock LLM
     python eval/run_eval.py --prompts v2 --sleep 3
 
@@ -165,13 +166,16 @@ def render_markdown(provider: str, model: str, runs: dict[str, dict], when: str)
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--provider", choices=["nvidia", "gemini", "mock"])
+    ap.add_argument("--provider", choices=["mistral", "nvidia", "gemini", "mock"])
+    ap.add_argument("--no-fallback", action="store_true", help="evaluate the chosen provider alone")
     ap.add_argument("--prompts", nargs="+", default=["v1", "v2"])
     ap.add_argument("--sleep", type=float, default=0.0, help="pause between queries (free-tier rate limits)")
     ap.add_argument("--only", nargs="*", help="run only these case ids")
     args = ap.parse_args(argv)
     if args.provider:
         os.environ["LLM_PROVIDER"] = args.provider
+    if args.no_fallback:
+        os.environ["LLM_FALLBACK_PROVIDER"] = "none"
 
     from raapid.config import ConfigError, get_settings
     from raapid.pipeline import Pipeline

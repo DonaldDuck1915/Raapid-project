@@ -17,7 +17,7 @@ A small, tested service that answers questions over synthetic clinical and polic
 | [eval/results.md](eval/results.md) | Latest eval run |
 
 ## Stack
-Python 3.12 · NVIDIA API catalog `meta/llama-3.3-70b-instruct` via the `openai` SDK (Gemini and a mock are switchable) · local `all-MiniLM-L6-v2` embeddings · NumPy in-memory vector store · Pydantic v2 · FastAPI · pytest. No LangChain and no vector DB service.
+Python 3.12 · **Mistral Large 4** (`mistral-large-4-0`) as the primary LLM with automatic fallback to **Nemotron 3.5 Lightning 30B A3B** on NVIDIA's API catalog, both through the `openai` SDK (Llama 3.3 70B, Gemini and an offline mock are switchable) · local `all-MiniLM-L6-v2` embeddings · NumPy in-memory vector store · Pydantic v2 · FastAPI · pytest. No LangChain and no vector DB service.
 
 ## Quick start (Windows PowerShell)
 ```powershell
@@ -35,7 +35,7 @@ venv\Scripts\python.exe -m pip install -e .
 ```powershell
 Copy-Item .env.example .env
 ```
-Open `.env` and set `NVIDIA_API_KEY=nvapi-...` (get one at https://build.nvidia.com). Without a key, use `--provider mock`.
+Open `.env` and set `MISTRAL_API_KEY=...` (https://console.mistral.ai) and, for the backup, `NVIDIA_API_KEY=nvapi-...` (https://build.nvidia.com). Then confirm both models and their tool calling with `venv\Scripts\python.exe -m raapid check`. Without keys, use `--provider mock`.
 ```powershell
 venv\Scripts\python.exe -m raapid ingest
 ```
@@ -48,13 +48,15 @@ macOS/Linux: use `python3.12 -m venv venv` and `venv/bin/python`.
 | Task | Command |
 |---|---|
 | Build the index | `python -m raapid ingest` |
-| Ask (human-readable) | `python -m raapid ask "<question>" [--prompt v1\|v2] [--provider nvidia\|gemini\|mock]` |
+| Check keys, model ids, tool calling | `python -m raapid check` |
+| Ask (human-readable) | `python -m raapid ask "<question>" [--prompt v1\|v2] [--provider mistral\|nvidia\|gemini\|mock]` |
 | Ask (full JSON) | `python -m raapid ask "<question>" --json` |
 | Simulate a tool failure | `python -m raapid ask "<question>" --tool-fault timeout` |
 | Run the API | `python -m raapid serve --port 8000`, then `POST /query {"question": "...", "prompt_version": "v2"}` and `GET /health` |
 | Tests (offline) | `pytest` |
 | Live smoke test | `pytest -m live -s` (needs the key) |
-| Eval (live, v1 and v2) | `python eval/run_eval.py --sleep 2` |
+| Eval (live, v1 and v2) | `python eval/run_eval.py --sleep 2` (Mistral with Nemotron backup) |
+| Eval the backup alone | `python eval/run_eval.py --provider nvidia --no-fallback --sleep 2` |
 | Eval (offline) | `python eval/run_eval.py --provider mock` |
 | Cost projection | `python eval/cost_projection.py` |
 | Threshold calibration | `python eval/calibrate_threshold.py` |
@@ -89,15 +91,15 @@ The refusal path: `ask "What is the capital of France?"` gives `status: refused`
 ## Project layout
 ```
 src/raapid/   config, ingest, chunking, embeddings, vector_store, retrieval,
-              prompts/ (v1, v2, repair), llm/ (nvidia, gemini, mock), tools/ (ICD-10 mock),
+              prompts/ (v1, v2, repair), llm/ (mistral, nvidia, gemini, mock, fallback), tools/ (ICD-10 mock),
               schemas, verifier, pipeline, api, cli
 data/raw/     7 synthetic documents        data/index/  built index (git-ignored)
 eval/         queries.json, run_eval.py, results*.md, cost_projection.py
-tests/        80 offline tests + live tests (skipped without a key)
+tests/        90 offline tests + live tests (skipped without a key)
 docs/         architecture note, Task 2, compliance, decisions, security, demo
 research/     Phase 1 research
 ```
 
 ## Status
-- Offline: `pytest` gives 80 passed and 2 skipped. The mock eval passes 9/10 for each prompt version. See [docs/COMPLIANCE.md](docs/COMPLIANCE.md).
-- **Live run with Llama 3.3 70B: pending the API key.** No live numbers are claimed until `eval/results_nvidia.md` exists.
+- Offline: `pytest` gives 90 passed and 3 skipped. The mock eval passes 9/10 for each prompt version. See [docs/COMPLIANCE.md](docs/COMPLIANCE.md).
+- **Live run with Mistral Large 4 / Nemotron: pending the API keys.** No live numbers are claimed until `eval/results_mistral.md` exists.

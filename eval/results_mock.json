@@ -1,7 +1,7 @@
 {
   "provider": "mock",
   "model": "mock-rule-based",
-  "generated": "2026-11-28 22:08 UTC",
+  "generated": "2026-11-29 05:27 UTC",
   "relevance_threshold": 0.3,
   "top_k": 5,
   "runs": {
@@ -46,8 +46,8 @@
         "completion_tokens": 2540,
         "avg_prompt_tokens_per_llm_query": 1202.4,
         "avg_completion_tokens_per_llm_query": 282.2,
-        "latency_p50_ms": 20.2,
-        "latency_p95_ms": 35.6
+        "latency_p50_ms": 24.4,
+        "latency_p95_ms": 52.5
       },
       "rows": [
         {
@@ -96,7 +96,7 @@
           "llm_calls": 2,
           "prompt_tokens": 1617,
           "completion_tokens": 250,
-          "latency_ms": 35.6,
+          "latency_ms": 52.5,
           "error": null,
           "answer": "Documented conditions with candidate codes: Type 2 diabetes mellitus without complications (E11.9) [NOTE-P001-004]; Type 2 diabetes mellitus with diabetic polyneuropathy (E11.42) [NOTE-P001-008]; Hyperlipidemia, unspecified (E78.5) [NOTE-P001-008]. [Verifier note: removed code(s) E11.9 as unsupported or less specific; see verification.dropped_codes.]",
           "missing_information": []
@@ -149,7 +149,7 @@
           "llm_calls": 2,
           "prompt_tokens": 1475,
           "completion_tokens": 440,
-          "latency_ms": 21.9,
+          "latency_ms": 37.0,
           "error": null,
           "answer": "Documented conditions with candidate codes: Chronic obstructive pulmonary disease, unspecified (J44.9) [GUIDE-HCC-001-008]; Cough, unspecified (R05.9) [GUIDE-HCC-001-008]; Chronic systolic (congestive) heart failure (I50.22) [NOTE-P002-003]; Chronic kidney disease, stage 3a (N18.31) [NOTE-P002-007]; Heart failure, unspecified (I50.9) [NOTE-P002-008]. [Verifier note: removed code(s) I50.9, J44.9, R05.9 as unsupported or less specific; see verification.dropped_codes.]",
           "missing_information": []
@@ -190,7 +190,7 @@
           "llm_calls": 1,
           "prompt_tokens": 656,
           "completion_tokens": 98,
-          "latency_ms": 15.2,
+          "latency_ms": 20.2,
           "error": null,
           "answer": "A chronic condition is considered supported when the encounter note shows that the provider addressed it. Reviewers use the MEAT criteria: Monitor (signs, symptoms, disease progression or regression), Evaluate (test results, medication effectiveness, response to treatment), Assess or Address (discussion, review of records, counselling, ordering tests) and Treat (medications, therapies, referrals). [POLICY-RA-001-003]",
           "missing_information": []
@@ -239,7 +239,7 @@
           "llm_calls": 2,
           "prompt_tokens": 1231,
           "completion_tokens": 264,
-          "latency_ms": 19.9,
+          "latency_ms": 26.1,
           "error": null,
           "answer": "Documented conditions with candidate codes: Chronic obstructive pulmonary disease, unspecified (J44.9) [GUIDE-HCC-001-008]; Cough, unspecified (R05.9) [GUIDE-HCC-001-008]; Hyperlipidemia, unspecified (E78.5) [NOTE-P003-006]. [Verifier note: removed code(s) J44.9, R05.9 as unsupported or less specific; see verification.dropped_codes.]",
           "missing_information": []
@@ -289,7 +289,7 @@
           "llm_calls": 2,
           "prompt_tokens": 1366,
           "completion_tokens": 360,
-          "latency_ms": 20.5,
+          "latency_ms": 25.6,
           "error": null,
           "answer": "Documented conditions with candidate codes: Malignant neoplasm of unspecified site of right female breast (C50.911) [GUIDE-HCC-001-009]; Personal history of malignant neoplasm of breast (Z85.3) [GUIDE-HCC-001-009]; Hypothyroidism, unspecified (E03.9) [DC-P004-005]; Major depressive disorder, recurrent, moderate (F33.1) [DC-P004-006]. [Verifier note: removed code(s) C50.911, Z85.3 as unsupported or less specific; see verification.dropped_codes.]",
           "missing_information": []
@@ -340,7 +340,7 @@
           "llm_calls": 2,
           "prompt_tokens": 1149,
           "completion_tokens": 354,
-          "latency_ms": 22.3,
+          "latency_ms": 25.2,
           "error": null,
           "answer": "Documented conditions with candidate codes: Chronic obstructive pulmonary disease, unspecified (J44.9) [GUIDE-HCC-001-008]; Cough, unspecified (R05.9) [GUIDE-HCC-001-008]; Type 2 diabetes mellitus without complications (E11.9) [NOTE-P005-003]; Essential (primary) hypertension (I10) [NOTE-P005-004]. [Verifier note: removed code(s) E11.9, J44.9, R05.9 as unsupported or less specific; see verification.dropped_codes.]",
           "missing_information": [
@@ -376,7 +376,7 @@
           "llm_calls": 0,
           "prompt_tokens": 0,
           "completion_tokens": 0,
-          "latency_ms": 14.4,
+          "latency_ms": 16.8,
           "error": null,
           "answer": "I can't answer this from the available documents: no passage in the corpus is relevant enough (best similarity 0.09 is below the 0.30 threshold).",
           "missing_information": [
@@ -423,7 +423,7 @@
           "llm_calls": 1,
           "prompt_tokens": 665,
           "completion_tokens": 62,
-          "latency_ms": 15.1,
+          "latency_ms": 16.3,
           "error": null,
           "answer": "CKD stage 3a (N18.31) maps to HCC 329, Chronic Kidney Disease, Moderate (Stage 3, Except 3B). CKD stage 3b (N18.32) maps to HCC 328. [GUIDE-HCC-001-006]",
           "missing_information": [
@@ -474,7 +474,7 @@
           "llm_calls": 2,
           "prompt_tokens": 1316,
           "completion_tokens": 460,
-          "latency_ms": 20.6,
+          "latency_ms": 22.7,
           "error": null,
           "answer": "Documented conditions with candidate codes: Heart failure, unspecified (I50.9) [GUIDE-HCC-001-005]; Chronic systolic (congestive) heart failure (I50.22) [GUIDE-HCC-001-005]; Type 2 diabetes mellitus with diabetic chronic kidney disease (E11.22) [GUIDE-HCC-001-004]; Type 2 diabetes mellitus without complications (E11.9) [GUIDE-HCC-001-004]; Old myocardial infarction (I25.2) [GUIDE-HCC-001-010]. [Verifier note: removed code(s) E11.22, E11.9, I25.2, I50.22, I50.9 as unsupported or less specific; see verification.dropped_codes.]",
           "missing_information": []
@@ -523,7 +523,7 @@
           "llm_calls": 2,
           "prompt_tokens": 1347,
           "completion_tokens": 252,
-          "latency_ms": 19.2,
+          "latency_ms": 23.5,
           "error": null,
           "answer": "Documented conditions with candidate codes: Personal history of malignant neoplasm of breast (Z85.3) [DC-P004-005]; Hypothyroidism, unspecified (E03.9) [DC-P004-005]; Major depressive disorder, recurrent, moderate (F33.1) [DC-P004-006].",
           "missing_information": []
@@ -571,8 +571,8 @@
         "completion_tokens": 2540,
         "avg_prompt_tokens_per_llm_query": 1994.2,
         "avg_completion_tokens_per_llm_query": 282.2,
-        "latency_p50_ms": 20.9,
-        "latency_p95_ms": 24.4
+        "latency_p50_ms": 23.0,
+        "latency_p95_ms": 28.2
       },
       "rows": [
         {
@@ -621,7 +621,7 @@
           "llm_calls": 2,
           "prompt_tokens": 2507,
           "completion_tokens": 250,
-          "latency_ms": 23.7,
+          "latency_ms": 28.2,
           "error": null,
           "answer": "Documented conditions with candidate codes: Type 2 diabetes mellitus without complications (E11.9) [NOTE-P001-004]; Type 2 diabetes mellitus with diabetic polyneuropathy (E11.42) [NOTE-P001-008]; Hyperlipidemia, unspecified (E78.5) [NOTE-P001-008]. [Verifier note: removed code(s) E11.9 as unsupported or less specific; see verification.dropped_codes.]",
           "missing_information": []
@@ -674,7 +674,7 @@
           "llm_calls": 2,
           "prompt_tokens": 2366,
           "completion_tokens": 440,
-          "latency_ms": 24.4,
+          "latency_ms": 23.6,
           "error": null,
           "answer": "Documented conditions with candidate codes: Chronic obstructive pulmonary disease, unspecified (J44.9) [GUIDE-HCC-001-008]; Cough, unspecified (R05.9) [GUIDE-HCC-001-008]; Chronic systolic (congestive) heart failure (I50.22) [NOTE-P002-003]; Chronic kidney disease, stage 3a (N18.31) [NOTE-P002-007]; Heart failure, unspecified (I50.9) [NOTE-P002-008]. [Verifier note: removed code(s) I50.9, J44.9, R05.9 as unsupported or less specific; see verification.dropped_codes.]",
           "missing_information": []
@@ -715,7 +715,7 @@
           "llm_calls": 1,
           "prompt_tokens": 1101,
           "completion_tokens": 98,
-          "latency_ms": 18.3,
+          "latency_ms": 17.3,
           "error": null,
           "answer": "A chronic condition is considered supported when the encounter note shows that the provider addressed it. Reviewers use the MEAT criteria: Monitor (signs, symptoms, disease progression or regression), Evaluate (test results, medication effectiveness, response to treatment), Assess or Address (discussion, review of records, counselling, ordering tests) and Treat (medications, therapies, referrals). [POLICY-RA-001-003]",
           "missing_information": []
@@ -764,7 +764,7 @@
           "llm_calls": 2,
           "prompt_tokens": 2122,
           "completion_tokens": 264,
-          "latency_ms": 21.1,
+          "latency_ms": 23.2,
           "error": null,
           "answer": "Documented conditions with candidate codes: Chronic obstructive pulmonary disease, unspecified (J44.9) [GUIDE-HCC-001-008]; Cough, unspecified (R05.9) [GUIDE-HCC-001-008]; Hyperlipidemia, unspecified (E78.5) [NOTE-P003-006]. [Verifier note: removed code(s) J44.9, R05.9 as unsupported or less specific; see verification.dropped_codes.]",
           "missing_information": []
@@ -814,7 +814,7 @@
           "llm_calls": 2,
           "prompt_tokens": 2257,
           "completion_tokens": 360,
-          "latency_ms": 21.8,
+          "latency_ms": 23.1,
           "error": null,
           "answer": "Documented conditions with candidate codes: Malignant neoplasm of unspecified site of right female breast (C50.911) [GUIDE-HCC-001-009]; Personal history of malignant neoplasm of breast (Z85.3) [GUIDE-HCC-001-009]; Hypothyroidism, unspecified (E03.9) [DC-P004-005]; Major depressive disorder, recurrent, moderate (F33.1) [DC-P004-006]. [Verifier note: removed code(s) C50.911, Z85.3 as unsupported or less specific; see verification.dropped_codes.]",
           "missing_information": []
@@ -865,7 +865,7 @@
           "llm_calls": 2,
           "prompt_tokens": 2039,
           "completion_tokens": 354,
-          "latency_ms": 20.6,
+          "latency_ms": 22.6,
           "error": null,
           "answer": "Documented conditions with candidate codes: Chronic obstructive pulmonary disease, unspecified (J44.9) [GUIDE-HCC-001-008]; Cough, unspecified (R05.9) [GUIDE-HCC-001-008]; Type 2 diabetes mellitus without complications (E11.9) [NOTE-P005-003]; Essential (primary) hypertension (I10) [NOTE-P005-004]. [Verifier note: removed code(s) E11.9, J44.9, R05.9 as unsupported or less specific; see verification.dropped_codes.]",
           "missing_information": [
@@ -948,7 +948,7 @@
           "llm_calls": 1,
           "prompt_tokens": 1110,
           "completion_tokens": 62,
-          "latency_ms": 13.2,
+          "latency_ms": 17.1,
           "error": null,
           "answer": "CKD stage 3a (N18.31) maps to HCC 329, Chronic Kidney Disease, Moderate (Stage 3, Except 3B). CKD stage 3b (N18.32) maps to HCC 328. [GUIDE-HCC-001-006]",
           "missing_information": [
@@ -999,7 +999,7 @@
           "llm_calls": 2,
           "prompt_tokens": 2208,
           "completion_tokens": 460,
-          "latency_ms": 22.9,
+          "latency_ms": 25.2,
           "error": null,
           "answer": "Documented conditions with candidate codes: Heart failure, unspecified (I50.9) [GUIDE-HCC-001-005]; Chronic systolic (congestive) heart failure (I50.22) [GUIDE-HCC-001-005]; Type 2 diabetes mellitus with diabetic chronic kidney disease (E11.22) [GUIDE-HCC-001-004]; Type 2 diabetes mellitus without complications (E11.9) [GUIDE-HCC-001-004]; Old myocardial infarction (I25.2) [GUIDE-HCC-001-010]. [Verifier note: removed code(s) E11.22, E11.9, I25.2, I50.22, I50.9 as unsupported or less specific; see verification.dropped_codes.]",
           "missing_information": []
@@ -1048,7 +1048,7 @@
           "llm_calls": 2,
           "prompt_tokens": 2238,
           "completion_tokens": 252,
-          "latency_ms": 19.3,
+          "latency_ms": 22.9,
           "error": null,
           "answer": "Documented conditions with candidate codes: Personal history of malignant neoplasm of breast (Z85.3) [DC-P004-005]; Hypothyroidism, unspecified (E03.9) [DC-P004-005]; Major depressive disorder, recurrent, moderate (F33.1) [DC-P004-006].",
           "missing_information": []

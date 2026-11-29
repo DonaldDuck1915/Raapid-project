@@ -21,12 +21,20 @@ class Settings(BaseSettings):
         env_file=str(PROJECT_ROOT / ".env"), env_file_encoding="utf-8", extra="ignore"
     )
 
-    # LLM provider selection
-    llm_provider: Literal["nvidia", "gemini", "mock"] = "nvidia"
+    # LLM provider selection. Primary is used first; the fallback takes over if the primary
+    # can't be configured (missing key) or fails after its retries.
+    llm_provider: Literal["mistral", "nvidia", "gemini", "mock"] = "mistral"
+    llm_fallback_provider: Literal["none", "mistral", "nvidia", "gemini"] = "nvidia"
+
+    mistral_api_key: SecretStr | None = None
+    mistral_base_url: str = "https://api.mistral.ai/v1"
+    mistral_model: str = "mistral-large-4-0"  # Mistral Large 4 (docs.mistral.ai, v26.10)
 
     nvidia_api_key: SecretStr | None = None
     nvidia_base_url: str = "https://integrate.api.nvidia.com/v1"
-    nvidia_model: str = "meta/llama-3.3-70b-instruct"
+    # Backup: Nemotron 3.5 Lightning 30B A3B. Alternative: meta/llama-3.3-70b-instruct
+    nvidia_model: str = "nvidia/nemotron-3.5-lightning-30b-a3b"
+    nvidia_disable_thinking: bool = True  # keeps reasoning text out of the JSON answer
 
     gemini_api_key: SecretStr | None = None
     gemini_base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai/"

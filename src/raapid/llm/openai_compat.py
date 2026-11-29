@@ -1,12 +1,22 @@
-"""Client for any OpenAI-compatible chat endpoint (NVIDIA API catalog, Gemini's OpenAI endpoint)."""
+"""Client for any OpenAI-compatible chat endpoint (Mistral, NVIDIA API catalog, Gemini)."""
 
 from __future__ import annotations
 
 import random
+import re
 import time
 from typing import Any
 
 from raapid.llm.base import LLMClient, LLMError, LLMResponse, ToolCall
+
+_THINK_RE = re.compile(r"<think>.*?</think>\s*|^.*?</think>\s*", re.DOTALL | re.IGNORECASE)
+
+
+def strip_reasoning(text: str | None) -> str | None:
+    """Remove <think>...</think> reasoning blocks that some models put in the content field."""
+    if text is None:
+        return None
+    return _THINK_RE.sub("", text).strip() if "</think>" in text.lower() else text
 
 
 class OpenAICompatibleClient(LLMClient):
@@ -21,7 +31,11 @@ class OpenAICompatibleClient(LLMClient):
         temperature: float = 0.0,
         max_tokens: int = 1500,
         sdk_client: Any | None = None,
+        extra_body: dict[str, Any] | None = None,
+        provider: str = "openai-compatible",
     ):
+        self.extra_body = extra_body
+        self.provider = provider
         if sdk_client is None:
             from openai import OpenAI
 
@@ -70,6 +84,8 @@ class OpenAICompatibleClient(LLMClient):
         if tools:
             kwargs["tools"] = tools
             kwargs["tool_choice"] = "auto"
+        if self.extra_body:
+            kwargs["extra_body"] = self.extra_body
         if json_mode and not tools and self.supports_json_mode:
             kwargs["response_format"] = {"type": "json_object"}
         try:
@@ -90,7 +106,7 @@ class OpenAICompatibleClient(LLMClient):
         ]
         usage = getattr(resp, "usage", None)
         return LLMResponse(
-            content=msg.content,
+            content=strip_reasoning(msg.content),  # reasoning never reaches the JSON parser
             tool_calls=calls,
             finish_reason=choice.finish_reason,
             prompt_tokens=getattr(usage, "prompt_tokens", 0) or 0,

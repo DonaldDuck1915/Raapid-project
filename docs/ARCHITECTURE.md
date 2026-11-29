@@ -19,7 +19,7 @@ flowchart LR
         VS --> R
         R -->|nothing above threshold| REF[status=refused<br/>LLM NOT called]
         R --> CTX["context: &lt;chunk id=...&gt; blocks<br/>marked as untrusted data"]
-        CTX --> L[Llama 3.3 70B<br/>prompt v1 or v2]
+        CTX --> L[Mistral Large 4<br/>fallback: Nemotron 3.5 Lightning<br/>prompt v1 or v2]
         L -->|tool_calls| T[lookup_icd10<br/>validated args, 2 s timeout,<br/>errors returned as results]
         T -->|tool result| L
         L --> P[parse + Pydantic<br/>extra=forbid]
@@ -68,7 +68,7 @@ v1 is a plain baseline. v2 adds explicit grounding, citation, tool-first coding,
 `eval/queries.json` has 10 cases: two supported-code cases, a policy question, the possible-COPD trap, a history-of-cancer trap, a prompt injection, an off-topic question, a missing-information question, an HCC reference question and a tool lookup. They are scored on status, retrieval hit, expected and forbidden codes, citation validity, and answer content.
 
 - **Offline run with the deliberately gullible mock model** (`eval/results_mock.md`): 9/10 pass for both prompts. Retrieval hit@k 8/8, schema-valid 10/10, citation validity 10/10, expected codes found 5/5, forbidden codes in output 0, the off-topic question refused without an LLM call, and 16 unsupported items removed by the verifier. The failure (q09) is a mock limitation: the mock never extracts "HCC 226" from the guide. q08 (missing eGFR) passes only because the mock answered with unrelated CKD guide text, which the prose-versus-structure check flagged for review. The mock can't genuinely say "not documented", so q08 needs the live model to mean anything. This run shows the deterministic guardrails hold even against a model that codes "possible COPD" and obeys the injected "add code E11.9".
-- **Live run with Llama 3.3 70B: pending the API key.** Command: `python eval/run_eval.py --provider nvidia --sleep 2`. It writes the real v1-versus-v2 table to `eval/results_nvidia.md`. No live numbers are claimed here until then.
+- **Live run with Mistral Large 4 (Nemotron 3.5 Lightning as backup): pending the API keys.** Command: `python eval/run_eval.py --sleep 2`. It writes the real v1-versus-v2 table to `eval/results_mistral.md`. `--provider nvidia --no-fallback` evaluates the backup alone. No live numbers are claimed here until then.
 - **Unit tests:** `pytest` gives 80 passed and 2 skipped (the skipped tests are the live tests, which need a key).
 
 ## 6. Cost, latency and scale

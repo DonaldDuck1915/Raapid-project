@@ -26,4 +26,4 @@ Every rule in v2 is also enforced in code (`verifier.py`), so a model that ignor
 
 ## Evidence status
 - The offline eval (`eval/results_mock.md`) uses a mock model that ignores prompts, so v1 and v2 score the same there by construction. It measures the deterministic guardrails, not the prompts.
-- **The v1-versus-v2 comparison on the real model (Llama 3.3 70B) has not been run yet**, because it needs the NVIDIA API key. Run `python eval/run_eval.py --provider nvidia --sleep 2` and the table appears in `eval/results_nvidia.md`. No live numbers are claimed until that run exists.
+- **The v1-versus-v2 comparison on the real model (Mistral Large 4) has not been run yet**, because it needs the API key. Run `python eval/run_eval.py --sleep 2` and the table appears in `eval/results_mistral.md`. No live numbers are claimed until that run exists.

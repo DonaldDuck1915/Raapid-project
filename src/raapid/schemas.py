@@ -106,6 +106,7 @@ class ResponseMeta(BaseModel):
     usage: Usage = Field(default_factory=Usage)
     estimated_cost_usd: float = 0.0
     latency_ms: dict[str, float] = Field(default_factory=dict)
+    llm_fallbacks: list[str] = Field(default_factory=list)  # primary-to-backup switches in this request
     error: str | None = None
 
 
