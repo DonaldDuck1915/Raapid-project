@@ -66,9 +66,38 @@ def extract_json(text: str | None) -> dict[str, Any]:
     return obj
 
 
-def parse_model_output(text: str | None) -> ModelOutput:
+_TOP_LEVEL_FIELDS = {"missing_information", "insufficient_evidence", "citations", "suggested_codes", "answer"}
+
+
+def normalise_shape(obj: dict[str, Any]) -> list[str]:
+    """Deterministic fixes for a few known, meaning-preserving shape slips seen in live runs.
+
+    * `confidence.reasons` given as a string -> one-item list.
+    * Top-level fields nested inside `confidence` -> moved back to the top level
+      (only if the top level doesn't already have them).
+    Anything else (unknown fields, wrong types) still fails validation and goes to repair.
+    Returns a list of the fixes applied, for the audit log.
+    """
+    fixes: list[str] = []
+    conf = obj.get("confidence")
+    if isinstance(conf, dict):
+        if isinstance(conf.get("reasons"), str):
+            conf["reasons"] = [conf["reasons"]]
+            fixes.append("confidence.reasons string -> list")
+        for key in list(conf):
+            if key in _TOP_LEVEL_FIELDS and key not in obj:
+                obj[key] = conf.pop(key)
+                fixes.append(f"moved confidence.{key} to top level")
+    return fixes
+
+
+def parse_model_output(text: str | None, fixes: list[str] | None = None) -> ModelOutput:
     try:
-        return ModelOutput.model_validate(extract_json(text))
+        obj = extract_json(text)
+        applied = normalise_shape(obj)
+        if fixes is not None:
+            fixes.extend(applied)
+        return ModelOutput.model_validate(obj)
     except ValidationError as exc:
         raise OutputParseError(f"schema validation failed: {exc.errors(include_url=False)}") from None
 
@@ -271,7 +300,7 @@ class Pipeline:
         try:
             if final is not None and final.finish_reason == "length":
                 raise OutputParseError("response was truncated (finish_reason=length)")
-            parsed = parse_model_output(raw)
+            parsed = parse_model_output(raw, meta.shape_fixes)
         except OutputParseError as exc:
             error_text = str(exc)
         if parsed is None:
@@ -291,7 +320,7 @@ class Pipeline:
             try:
                 fixed = call_llm(repair_msgs, tools=None, json_mode=self.settings.llm_json_mode)
                 usage.add(fixed.prompt_tokens, fixed.completion_tokens)
-                parsed = parse_model_output(fixed.content)
+                parsed = parse_model_output(fixed.content, meta.shape_fixes)
             except OutputParseError as exc:
                 return finish_error(f"invalid_output_after_repair: {exc}"[:500],
                                     "The model's output failed schema validation twice. Returning an error instead of unvalidated output.")

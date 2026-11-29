@@ -95,11 +95,11 @@ src/raapid/   config, ingest, chunking, embeddings, vector_store, retrieval,
               schemas, verifier, pipeline, api, cli
 data/raw/     7 synthetic documents        data/index/  built index (git-ignored)
 eval/         queries.json, run_eval.py, results*.md, cost_projection.py
-tests/        90 offline tests + live tests (skipped without a key)
+tests/        93 offline tests + live tests (skipped without a key)
 docs/         architecture note, Task 2, compliance, decisions, security, demo
 research/     Phase 1 research
 ```
 
 ## Status
-- Offline: `pytest` gives 90 passed and 3 skipped. The mock eval passes 9/10 for each prompt version. See [docs/COMPLIANCE.md](docs/COMPLIANCE.md).
-- **Live run with Mistral Large 4 / Nemotron: pending the API keys.** No live numbers are claimed until `eval/results_mistral.md` exists.
+- Offline: `pytest` gives 93 passed. The mock eval passes 9/10 for each prompt version.
+- **Live (2026-11-29, Mistral Large 4 via NVIDIA):** the eval passed 10/10 for prompts v1 and v2 ([eval/results_mistral.md](eval/results_mistral.md)), and `pytest -m live` gave 3 passed. Measured p50 latency is 30 s on the free tier. See [docs/COMPLIANCE.md](docs/COMPLIANCE.md) for the full evidence and the open gaps.

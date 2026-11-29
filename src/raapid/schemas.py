@@ -104,6 +104,7 @@ class ResponseMeta(BaseModel):
     tool_calls: list[dict] = Field(default_factory=list)
     repair_attempts: int = 0
     repair_mode: str | None = None  # "repair" (fix bad JSON) or "regenerate" (no JSON returned)
+    shape_fixes: list[str] = Field(default_factory=list)  # deterministic, meaning-preserving fixes applied
     usage: Usage = Field(default_factory=Usage)
     estimated_cost_usd: float = 0.0
     latency_ms: dict[str, float] = Field(default_factory=dict)

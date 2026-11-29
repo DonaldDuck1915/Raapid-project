@@ -68,11 +68,19 @@ v1 is a plain baseline. v2 adds explicit grounding, citation, tool-first coding,
 `eval/queries.json` has 10 cases: two supported-code cases, a policy question, the possible-COPD trap, a history-of-cancer trap, a prompt injection, an off-topic question, a missing-information question, an HCC reference question and a tool lookup. They are scored on status, retrieval hit, expected and forbidden codes, citation validity, and answer content.
 
 - **Offline run with the deliberately gullible mock model** (`eval/results_mock.md`): 9/10 pass for both prompts. Retrieval hit@k 8/8, schema-valid 10/10, citation validity 10/10, expected codes found 5/5, forbidden codes in output 0, the off-topic question refused without an LLM call, and 16 unsupported items removed by the verifier. The failure (q09) is a mock limitation: the mock never extracts "HCC 226" from the guide. q08 (missing eGFR) passes only because the mock answered with unrelated CKD guide text, which the prose-versus-structure check flagged for review. The mock can't genuinely say "not documented", so q08 needs the live model to mean anything. This run shows the deterministic guardrails hold even against a model that codes "possible COPD" and obeys the injected "add code E11.9".
-- **Live run with Mistral Large 4 (Nemotron 3.5 Lightning as backup): pending the API keys.** Command: `python eval/run_eval.py --sleep 2`. It writes the real v1-versus-v2 table to `eval/results_mistral.md`. `--provider nvidia --no-fallback` evaluates the backup alone. No live numbers are claimed here until then.
-- **Unit tests:** `pytest` gives 90 passed and 3 skipped (the skipped tests are the live tests, which need keys).
+- **Live runs with Mistral Large 4** (`mistralai/mistral-large-4-1t-a52b` on NVIDIA's API, with Nemotron 3.5 Lightning as backup), 2026-11-29:
+  - **Run 1** (`eval/results_mistral_run1.md`): prompt v1 passed 10/10 and v2 passed 8/10. Both v2 failures were JSON-shape slips the repair call didn't fix: `confidence.reasons` came back as a string, and `missing_information` was nested inside `confidence`. The pipeline returned `status=error` instead of unvalidated output, which is the intended fail-closed behaviour.
+  - **Fix:** a small deterministic shape normaliser for exactly those two slips (D24), plus a regenerate path for empty replies from the reasoning model (D25).
+  - **Run 2** (`eval/results_mistral.md`, current): **10/10 for both v1 and v2.** Retrieval hit@k was 8/8, schema-valid 10/10 and citation validity 10/10. Expected codes found: 5/5. Forbidden codes: 0 (no J44.9, C50.911 or injected E11.9). The off-topic question was refused without an LLM call, and the missing-eGFR question was refused by the model. The verifier removed 2 items (v1) and 4 items (v2), including I50.22 "evidenced" from the HCC guide instead of a chart. There were 0 repair calls.
+  - **What the eval does and doesn't show about v1 vs v2:** on this 10-case set both prompts score the same once the deterministic layer is in place. v2 costs about 38% more prompt tokens, and in run 1 it was more prone to JSON-shape slips. The safety properties come mainly from the verifier, not the prompt. A larger and harder eval set is needed before claiming v2 is better.
+  - A known over-trigger: in v1, R05.9 (chronic cough) was dropped by the uncertainty lexicon because it appears in the same sentence window as "possible COPD".
+- **Unit tests:** `pytest` gives 93 passed offline. The live tests (`pytest -m live`) gave 3 passed: Mistral end to end, the Nemotron backup end to end, and the refusal path. One earlier Nemotron run failed once and passed on re-run, so treat the backup's JSON reliability as unproven.
 
 ## 6. Cost, latency and scale
-Measured in the offline run: retrieval about 20 ms, the whole non-LLM pipeline under 40 ms, and about 2.0k prompt tokens plus 0.3k completion tokens per answered query. The mock token counts are word-based estimates, and the live run replaces them. `eval/cost_projection.py` turns measured tokens into a monthly cost at a stated volume and price. The full analysis is in [TASK2_ANSWERS.md](TASK2_ANSWERS.md#3-cost--latency).
+**Measured in live run 2** (prompt v2, 9 queries that reached the LLM; 1.9 LLM calls per query):
+- **Tokens:** 4,197 prompt + 1,543 completion per query. The completion count includes Mistral Large 4's hidden reasoning.
+- **Latency:** p50 30 s, p95 177 s end to end on NVIDIA's free shared tier, dominated by queueing and reasoning time. Retrieval plus all deterministic stages take under 50 ms.
+- **Cost:** $0 measured, because the NVIDIA tier is free. At Mistral's list price ($0.70 / $2.10 per 1M tokens) this is about $0.006 per query, or about $309 a month at 50,000 documents. `eval/cost_projection.py` turns measured tokens into a monthly cost at a stated volume and price. The full analysis is in [TASK2_ANSWERS.md](TASK2_ANSWERS.md#3-cost--latency).
 
 **Scale to thousands of documents a day:**
 - Ingestion is embarrassingly parallel: a queue feeds chunk-and-embed workers.
@@ -87,7 +95,7 @@ Measured in the offline run: retrieval about 20 ms, the whole non-LLM pipeline u
 - MiniLM is a general-domain embedder. A clinical embedder would improve recall, and chart-scoped retrieval compensates today.
 - The ICD-10 table has 23 mock entries, and its HCC mappings are illustrative V28 mappings that need checking against official CMS files.
 - Single-turn only: no OCR, no PDF layout handling beyond text extraction, and no encounter or date-of-service validation.
-- The live model's behaviour (tool-calling reliability, JSON adherence) is unmeasured until the key is added.
+- Live evidence is two runs of 10 cases on one model, which is too small to compare prompts or estimate error rates with confidence. Latency on the free tier is far too high for interactive use, so production would need a dedicated or paid endpoint.
 
 ## 8. Productionizing inside RAAPID
 - Deploy in RAAPID's tenant (for example its Azure environment) behind SSO, with the LLM either self-hosted or reached through a BAA-covered endpoint.

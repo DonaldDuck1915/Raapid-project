@@ -47,12 +47,17 @@ References are to this repo's Task 1 build. "Measured" means it came from a run 
 
 Price sources: Mistral Large 4 from docs.mistral.ai (checked 2026-11-29); Claude prices from Anthropic's official pricing page (checked 2026-11-28). The Llama prices are from third-party price trackers (checked 2026-11-29) because the vendor pages weren't reachable; verify them before budgeting. The NVIDIA API catalog (the Nemotron backup) is free for prototyping. `eval/cost_projection.py` recomputes this table from the *measured* tokens of any eval run.
 
-**Latency (estimate, to be replaced by the live run's p50/p95):**
-- Retrieval plus all deterministic stages: measured at about 20–40 ms in the offline run.
-- LLM call 1 (short tool call): about 0.7–1.5 s.
+**Measured on this build (live eval run 2, Mistral Large 4, prompt v2, 9 LLM queries):**
+- **Tokens:** 4,197 prompt + 1,543 completion per query, about 1.9 LLM calls each. The completion side is roughly 3× my estimate above, because Mistral Large 4 reasons before answering and those hidden tokens are billed as output.
+- **Projected cost:** at Mistral's list price, about **$0.006 per document, or about $309 a month** for 50,000 documents. The measured cost was $0, because the run used NVIDIA's free tier.
+
+**Latency:**
+- Retrieval plus all deterministic stages: under 50 ms (measured).
 - Mock tool: under 5 ms (measured). A real terminology API would be 100–500 ms.
-- LLM call 2 (450 output tokens at an assumed 60–100 tokens/s): about 5–8 s.
-- **End to end: about 6–10 s per chart**, dominated by output tokens. 50k charts a month is about 70 an hour, which 2–3 concurrent workers handle. Provider rate limits bind before compute does.
+- **End to end (measured): p50 30 s, p95 177 s** on NVIDIA's free shared tier. Most of that is queueing and reasoning tokens.
+- **On a dedicated or paid endpoint (estimate):** about 6–15 s per chart, driven by output length.
+- **Throughput:** 50k charts a month is about 70 an hour, which 2–5 concurrent workers handle on such an endpoint. Provider rate limits bind before compute does.
+- **Reasoning as a lever:** turning off or budgeting the reasoning would cut both latency and output cost, but it must be eval-gated, because reasoning is part of why the traps pass.
 
 **Single highest-leverage change: run the retrospective workload through a batch API.** Anthropic's batch pricing is 50% off input and output, which takes the Sonnet figure from about $980 to about $490 a month. Nothing about the model, prompt or output changes, so accuracy is unaffected, and retrospective chart review tolerates hours of turnaround. Prompt caching of the static prefix (system prompt plus tools, and call 1's prompt reused in call 2) stacks on top. Dropping to a smaller model saves more but *does* risk accuracy, so it must be gated on the eval set, not assumed.
 

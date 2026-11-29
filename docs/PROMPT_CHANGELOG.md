@@ -26,4 +26,11 @@ Every rule in v2 is also enforced in code (`verifier.py`), so a model that ignor
 
 ## Evidence status
 - The offline eval (`eval/results_mock.md`) uses a mock model that ignores prompts, so v1 and v2 score the same there by construction. It measures the deterministic guardrails, not the prompts.
-- **The v1-versus-v2 comparison on the real model (Mistral Large 4) has not been run yet**, because it needs the API key. Run `python eval/run_eval.py --sleep 2` and the table appears in `eval/results_mistral.md`. No live numbers are claimed until that run exists.
+- **Live comparison on Mistral Large 4** (2026-11-29):
+
+  | Run | v1 | v2 | Notes |
+  |---|---|---|---|
+  | Run 1 (`eval/results_mistral_run1.md`) | 10/10 | 8/10 | Both v2 failures were JSON-shape slips (`reasons` as a string; fields nested in `confidence`). The pipeline failed closed with `status=error`. |
+  | Run 2 (`eval/results_mistral.md`), after the shape normaliser (D24) | 10/10 | 10/10 | v2 used about 38% more prompt tokens (4,197 versus 3,043 per query) |
+
+- **Honest reading:** on this small set, v2 did not measurably beat v1. A strong model plus the deterministic verifier already handles the traps, and v2's longer instructions made the output schema slightly harder to follow in run 1. v2 is kept as the default because its rules (tool-first coding, injection handling, explicit uncertainty) are the right contract for a weaker or cheaper model, and the Nemotron backup is exactly that case. The next step is a harder eval set (more charts, subtler uncertainty, conflicting notes) and a backup-model run, so the prompt difference can actually show.

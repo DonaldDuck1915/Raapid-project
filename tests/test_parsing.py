@@ -37,6 +37,27 @@ def test_extra_field_fails():
         parse_model_output(json.dumps(data))
 
 
+def test_known_shape_slips_are_normalised():
+    # Seen in live Mistral Large 4 runs: reasons as a string, top-level fields nested in confidence.
+    data = json.loads(output_json())
+    data["confidence"]["reasons"] = "explicit assessment"
+    data["confidence"]["missing_information"] = ["eGFR not documented"]
+    data["confidence"]["insufficient_evidence"] = True
+    del data["missing_information"], data["insufficient_evidence"]
+    fixes = []
+    out = parse_model_output(json.dumps(data), fixes)
+    assert out.confidence.reasons == ["explicit assessment"]
+    assert out.missing_information == ["eGFR not documented"] and out.insufficient_evidence is True
+    assert len(fixes) == 3
+
+
+def test_unknown_nested_field_still_fails():
+    data = json.loads(output_json())
+    data["confidence"]["notes"] = "x"
+    with pytest.raises(OutputParseError):
+        parse_model_output(json.dumps(data))
+
+
 def test_wrong_type_fails():
     data = json.loads(output_json())
     data["confidence"] = "high"
